@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banco de Contenido ACPI · Taller</title>
+<style>
+  :root{
+    --bg:#0b0f1a; --bg2:#121a2e; --panel:#16203a; --panel2:#1d2a4a;
+    --line:#26365e; --txt:#e8eeff; --dim:#9fb0d8;
+    --neon:#00e5ff; --neon2:#7c5cff; --lime:#7CFF6B; --gold:#ffd34d; --pink:#ff5d8f;
+    --y3:#00e5ff; --y4:#7CFF6B; --y5:#ffd34d; --y6:#ff5d8f;
+    --shadow:0 8px 30px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,rgba(124,92,255,.18),transparent),radial-gradient(900px 500px at 10% 0%,rgba(0,229,255,.14),transparent),var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:var(--neon)}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px}
+  /* Header */
+  header.top{position:sticky;top:0;z-index:30;background:rgba(11,15,26,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:14px;padding:12px 0}
+  .logo{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:20px;letter-spacing:1px;background:linear-gradient(135deg,var(--neon),var(--neon2));color:#06121f;box-shadow:0 0 22px rgba(0,229,255,.4);flex:none}
+  .brand h1{margin:0;font-size:18px;letter-spacing:.5px}
+  .brand p{margin:2px 0 0;font-size:12.5px;color:var(--dim)}
+  /* Hero */
+  .hero{margin:18px 0 8px;background:linear-gradient(135deg,rgba(124,92,255,.16),rgba(0,229,255,.08));border:1px solid var(--line);border-radius:18px;padding:22px;position:relative;overflow:hidden}
+  .hero h2{margin:0 0 8px;font-size:clamp(20px,3vw,30px);letter-spacing:.5px}
+  .hero .hl{color:var(--neon)}
+  .hero p{margin:0;color:var(--dim);max-width:760px}
+  .chain{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chain span{font-size:12px;background:var(--panel);border:1px solid var(--line);padding:6px 11px;border-radius:999px;color:var(--txt)}
+  .chain span b{color:var(--lime)}
+  /* Controls */
+  .controls{position:sticky;top:78px;z-index:20;background:rgba(11,15,26,.9);backdrop-filter:blur(8px);padding:14px 0;margin-top:10px;border-bottom:1px dashed var(--line)}
+  .search{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .search input{flex:1;min-width:220px;background:var(--panel);border:1px solid var(--line);color:var(--txt);padding:12px 14px;border-radius:12px;font-size:15px;outline:none}
+  .search input:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(0,229,255,.18)}
+  .count{font-size:12.5px;color:var(--dim);white-space:nowrap}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .chip{cursor:pointer;user-select:none;font-size:12.5px;font-weight:700;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--dim);transition:.15s}
+  .chip:hover{border-color:var(--neon)}
+  .chip.active{color:#06121f;background:linear-gradient(135deg,var(--neon),var(--neon2));border-color:transparent}
+  .chip[data-y="3"].active{background:var(--y3)} .chip[data-y="4"].active{background:var(--y4)}
+  .chip[data-y="5"].active{background:var(--y5)} .chip[data-y="6"].active{background:var(--y6)}
+  /* Year sections */
+  .year{margin-top:30px}
+  .ybar{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .ynum{flex:none;width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-weight:900;font-size:30px;color:#06121f;box-shadow:var(--shadow)}
+  .y3 .ynum{background:var(--y3)} .y4 .ynum{background:var(--y4)} .y5 .ynum{background:var(--y5)} .y6 .ynum{background:var(--y6)}
+  .ybar h3{margin:0;font-size:20px}
+  .ybar .yt{font-size:13px;color:var(--dim)}
+  .yline{height:3px;border-radius:3px;margin:8px 0 18px;opacity:.5}
+  .y3 .yline{background:var(--y3)} .y4 .yline{background:var(--y4)} .y5 .yline{background:var(--y5)} .y6 .yline{background:var(--y6)}
+  .subj{margin:18px 0 10px;font-size:14px;font-weight:800;letter-spacing:.4px;color:var(--txt);display:flex;align-items:center;gap:8px}
+  .subj .badge{font-size:11px;color:var(--dim);font-weight:600;background:var(--panel);border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+  /* Grid + cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .card{cursor:pointer;background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:16px;position:relative;transition:.16s;overflow:hidden}
+  .card:hover{transform:translateY(-3px);border-color:var(--neon);box-shadow:0 10px 26px rgba(0,229,255,.14)}
+  .card .ic{font-size:26px}
+  .card h4{margin:8px 0 6px;font-size:15.5px}
+  .card p{margin:0;font-size:13px;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
+  .tag{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--panel2);color:var(--neon);border:1px solid var(--line)}
+  .card .lvl{position:absolute;top:12px;right:12px;font-size:10px;font-weight:800;color:#06121f;padding:3px 8px;border-radius:999px}
+  .ly3{background:var(--y3)} .ly4{background:var(--y4)} .ly5{background:var(--y5)} .ly6{background:var(--y6)}
+  .empty{text-align:center;color:var(--dim);padding:60px 0}
+  /* Modal */
+  .ov{position:fixed;inset:0;background:rgba(4,7,14,.78);backdrop-filter:blur(4px);display:none;z-index:60;padding:20px;overflow:auto}
+  .ov.open{display:block}
+  .modal{max-width:760px;margin:24px auto;background:var(--bg2);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;animation:pop .18s ease}
+  @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+  .mhead{padding:20px 22px;border-bottom:1px solid var(--line);position:relative}
+  .mhead .ic{font-size:34px}
+  .mhead h3{margin:8px 0 4px;font-size:21px}
+  .mhead .meta{font-size:12.5px;color:var(--dim)}
+  .close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-size:18px;cursor:pointer}
+  .close:hover{border-color:var(--pink);color:var(--pink)}
+  .mbody{padding:20px 22px}
+  .sec{margin-bottom:20px}
+  .sec .lab{font-size:11.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--neon);margin-bottom:7px;display:flex;align-items:center;gap:7px}
+  .sec p{margin:0;color:var(--txt)}
+  .analogy{background:linear-gradient(135deg,rgba(255,211,77,.12),rgba(255,93,143,.08));border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:13px 15px;color:var(--txt)}
+  .analogy .lab{color:var(--gold)}
+  /* Code */
+  .codebox{background:#0a0e18;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .codebar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#0d1322;border-bottom:1px solid var(--line)}
+  .codebar .ln{font-size:11px;font-weight:700;color:var(--lime);letter-spacing:.5px}
+  .copy{cursor:pointer;font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--txt);padding:5px 11px;border-radius:8px}
+  .copy:hover{border-color:var(--neon);color:var(--neon)}
+  .copy.done{color:var(--lime);border-color:var(--lime)}
+  pre{margin:0;padding:14px;overflow:auto;font-family:"Cascadia Code","Consolas","Courier New",monospace;font-size:13px;line-height:1.55;color:#dfe7ff}
+  /* Quiz */
+  .quiz{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .quiz .q{font-weight:700;margin-bottom:12px}
+  .opt{display:block;width:100%;text-align:left;cursor:pointer;background:var(--bg2);border:1px solid var(--line);color:var(--txt);padding:11px 13px;border-radius:10px;margin-bottom:8px;font-size:14px;transition:.12s}
+  .opt:hover{border-color:var(--neon)}
+  .opt.ok{border-color:var(--lime);background:rgba(124,255,107,.14)}
+  .opt.no{border-color:var(--pink);background:rgba(255,93,143,.12)}
+  .opt:disabled{cursor:default}
+  .feedback{margin-top:8px;font-size:13.5px;display:none}
+  .feedback.show{display:block}
+  .feedback.win{color:var(--lime)} .feedback.lose{color:var(--gold)}
+  footer{margin:40px 0 24px;text-align:center;color:var(--dim);font-size:12.5px}
+  .scrolltop{position:fixed;bottom:22px;right:22px;width:48px;height:48px;border-radius:14px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--neon),var(--neon2));color:#06121f;font-size:20px;font-weight:900;box-shadow:var(--shadow);display:none;z-index:40}
+  .scrolltop.show{display:block}
+  @media(max-width:560px){.grid{grid-template-columns:1fr 1fr}.card p{-webkit-line-clamp:3}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap brand">
+    <div class="logo">ACPI</div>
+    <div>
+      <h1>Banco de Contenido · Taller ACPI</h1>
+      <p>Escuela Industrial N°9 "15 de Noviembre" · El Calafate, Santa Cruz · Depto. de Automatización y Control de Procesos Industriales</p>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <h2>Tu mapa de <span class="hl">misiones</span> de 3° a 6°</h2>
+    <p>Todo lo que aprendiste, lo que estás viendo y lo que viene en la tecnicatura, en un solo lugar. Cada tarjeta es una misión: teoría corta, una analogía para entenderla rápido, código listo para copiar y un mini-quiz para chequear que la dominás. Usá el buscador o filtrá por año.</p>
+    <div class="chain">
+      <span>🧠 Lógica: <b>Python</b></span>
+      <span>🔌 Hardware: <b>Arduino / ESP32</b></span>
+      <span>🌉 Puente: <b>PyFirmata</b></span>
+      <span>📄 Docs: <b>HTML + CSS</b></span>
+      <span>🏭 Industria: <b>Node-RED · MQTT · PLC · SCADA</b></span>
+      <span>🏆 Vidriera: <b>Expotécnica</b></span>
+    </div>
+  </section>
+
+  <div class="controls">
+    <div class="search">
+      <input id="q" type="text" placeholder="🔎 Buscá un tema: variables, listas, MQTT, PyFirmata, HMI...">
+      <span class="count" id="count"></span>
+    </div>
+    <div class="filters" id="filters">
+      <span class="chip active" data-f="all">Todo</span>
+      <span class="chip" data-f="year" data-y="3">3° Año</span>
+      <span class="chip" data-f="year" data-y="4">4° Año</span>
+      <span class="chip" data-f="year" data-y="5">5° Año</span>
+      <span class="chip" data-f="year" data-y="6">6° Año</span>
+    </div>
+  </div>
+
+  <main id="content"></main>
+
+  <footer>
+    Hecho para los futuros técnicos de ACPI · Formando a los mejores técnicos de Argentina 🇦🇷<br>
+    Open source en espíritu: copiá, modificá y mejorá cada misión.
+  </footer>
+</div>
+
+<div class="ov" id="ov">
+  <div class="modal" id="modal"></div>
+</div>
+<button class="scrolltop" id="stop" title="Subir">↑</button>
+
+<script>
+/* ====================== BANCO DE CONTENIDO ====================== */
+const YEARS = [
+  {n:3, cls:"y3", title:"Fundación", sub:"Acá nace todo: lógica + tu primer hardware + documentación.",
+   subjects:[
+    {name:"Taller de Programación", badge:"Python · Arduino · PyFirmata"},
+    {name:"Informática Aplicada", badge:"SO · Archivos · HTML · CSS"}
+   ]},
+  {n:4, cls:"y4", title:"La Lógica", sub:"Construís la cabeza de un programador: datos y algoritmos.",
+   subjects:[ {name:"Algoritmos y Programación", badge:"Python · Estructuras de datos"} ]},
+  {n:5, cls:"y5", title:"El Puente Industrial", sub:"Programás microcontroladores, conectás redes y medís el mundo real: el salto de la lógica de 4° hacia la industria de 6°.",
+   subjects:[
+    {name:"Dispositivos Electrónicos Programables", badge:"Microcontroladores · ESP32 · ADC · I2C/SPI"},
+    {name:"Redes y Comunicación", badge:"OSI · TCP/IP · Protocolos industriales"},
+    {name:"Sensores y Transductores", badge:"Sensores · Acondicionamiento de señal"}
+   ]},
+  {n:6, cls:"y6", title:"La Especialización", sub:"Llevás todo a nivel industrial: bajo nivel + supervisión.",
+   subjects:[
+    {name:"Sistemas Embebidos", badge:"Bajo nivel · GPIO · ADC"},
+    {name:"Sistemas SCADA", badge:"PLC · MQTT · Node-RED · HMI"}
+   ]}
+];
+
+const MISSIONS = [
+  /* ===================== 3° — TALLER DE PROGRAMACIÓN ===================== */
+  {y:3, subj:"Taller de Programación", ic:"🧩", title:"¿Qué es programar? Los 3 paradigmas",
+   tags:["paradigmas","imperativo","funcional","objetos"],
+   teoria:"Programar es darle a la computadora instrucciones <b>precisas y sin ambigüedad</b>. Hay distintas formas de pensar esas instrucciones, llamadas <b>paradigmas</b>: el <b>imperativo</b> (una secuencia de pasos), el <b>funcional</b> (todo se resuelve con funciones que transforman datos) y el de <b>objetos</b> (modelás cosas que tienen datos y comportamiento). En este taller usamos los tres con Python.",
+   analogia:"Imperativo = una <b>receta de cocina</b> paso a paso. Objetos = una caja de <b>LEGO</b>: cada pieza es un objeto con forma y función propia que combinás.",
+   code:{lang:"Python", body:"# Mismo objetivo, distintos estilos\n# Imperativo: paso a paso\ntotal = 0\nfor n in [1, 2, 3, 4]:\n    total = total + n\nprint(total)  # 10\n\n# Funcional: una funcion lo resuelve\nprint(sum([1, 2, 3, 4]))  # 10"},
+   quiz:{q:"¿Qué paradigma describe \"una serie de pasos ordenados\"?", opts:["Funcional","Imperativo","Orientado a objetos"], a:1, ex:"El imperativo se basa en una secuencia de instrucciones que se ejecutan en orden."}},
+
+  {y:3, subj:"Taller de Programación", ic:"📦", title:"Variables y tipos de datos",
+   tags:["variables","tipos","int","str","python"],
+   teoria:"Una <b>variable</b> es un nombre que apunta a un valor guardado en memoria. En Python no declarás el tipo: lo deduce solo. Los tipos básicos son <b>int</b> (enteros), <b>float</b> (decimales), <b>str</b> (texto) y <b>bool</b> (verdadero/falso).",
+   analogia:"Una variable es una <b>caja etiquetada</b>: la etiqueta es el nombre y adentro está el valor. Podés cambiar el contenido cuando quieras.",
+   code:{lang:"Python", body:"edad = 16            # int\ntemperatura = 21.5   # float\nnombre = \"Lucia\"     # str\nes_tecnico = True    # bool\n\nprint(type(edad))    # <class 'int'>\nprint(nombre, edad)  # Lucia 16"},
+   quiz:{q:"¿De qué tipo es el valor True en Python?", opts:["str","bool","int"], a:1, ex:"True y False son del tipo bool (booleano)."}},
+
+  {y:3, subj:"Taller de Programación", ic:"🚦", title:"Condicionales: if / elif / else",
+   tags:["condicionales","if","decisiones","logica"],
+   teoria:"Los condicionales permiten que el programa <b>tome decisiones</b>. Según si una condición es verdadera o falsa, ejecuta un bloque u otro. Se usan operadores de comparación (<code>></code>, <code>&lt;</code>, <code>==</code>) y lógicos (<code>and</code>, <code>or</code>, <code>not</code>).",
+   analogia:"Es un <b>semáforo</b>: si está en verde avanzás, si está en rojo frenás. La condición decide el camino.",
+   code:{lang:"Python", body:"temp = 32\n\nif temp > 30:\n    print(\"Hace calor, prende el ventilador\")\nelif temp < 10:\n    print(\"Hace frio, prende la estufa\")\nelse:\n    print(\"Temperatura agradable\")"},
+   quiz:{q:"¿Qué palabra usás para una condición intermedia entre if y else?", opts:["elseif","elif","else if"], a:1, ex:"En Python la cláusula intermedia es elif."}},
+
+  {y:3, subj:"Taller de Programación", ic:"🔁", title:"Bucles: for y while",
+   tags:["bucles","for","while","repeticion"],
+   teoria:"Un <b>bucle</b> repite instrucciones. El <b>for</b> recorre una secuencia conocida (una lista, un rango). El <b>while</b> repite <b>mientras</b> una condición sea verdadera, sin saber de antemano cuántas vueltas serán.",
+   analogia:"Dar <b>vueltas a una pista</b>: el for da una cantidad fija de vueltas; el while sigue corriendo hasta que suena el silbato (la condición se vuelve falsa).",
+   code:{lang:"Python", body:"# for: cantidad conocida\nfor i in range(5):\n    print(\"Vuelta\", i)\n\n# while: hasta que se cumpla algo\ncuenta = 3\nwhile cuenta > 0:\n    print(cuenta)\n    cuenta = cuenta - 1\nprint(\"Despegue!\")"},
+   quiz:{q:"¿Qué bucle conviene cuando NO sabés cuántas repeticiones harás?", opts:["for","while","range"], a:1, ex:"El while repite mientras se cumpla una condición, ideal cuando la cantidad es desconocida."}},
+
+  {y:3, subj:"Taller de Programación", ic:"⚙️", title:"Funciones: reutilizá tu código",
+   tags:["funciones","def","parametros","reutilizar"],
+   teoria:"Una <b>función</b> es un bloque de código con nombre que podés ejecutar las veces que quieras. Recibe <b>parámetros</b> (entradas) y puede <b>devolver</b> un resultado con <code>return</code>. Evita repetir código y lo hace más ordenado.",
+   analogia:"Una <b>máquina expendedora</b>: le das una entrada (la moneda y el código) y te devuelve una salida (el producto). No te importa el mecanismo interno cada vez.",
+   code:{lang:"Python", body:"def celsius_a_fahrenheit(c):\n    return c * 9/5 + 32\n\nprint(celsius_a_fahrenheit(25))   # 77.0\nprint(celsius_a_fahrenheit(0))    # 32.0"},
+   quiz:{q:"¿Qué palabra devuelve un resultado desde una función?", opts:["print","return","def"], a:1, ex:"return entrega el resultado al código que llamó a la función."}},
+
+  {y:3, subj:"Taller de Programación", ic:"🔌", title:"Arduino: tu primer hardware",
+   tags:["arduino","hardware","setup","loop","led"],
+   teoria:"El <b>Arduino</b> es una placa con un microcontrolador que ejecuta código en C++. Tiene <b>pines digitales</b> (0/1) y <b>analógicos</b>. Todo programa tiene dos partes: <code>setup()</code> (se ejecuta una vez al encender) y <code>loop()</code> (se repite para siempre).",
+   analogia:"Es un <b>cerebro mini</b> con manos (pines de salida) y sentidos (pines de entrada). El setup es despertar; el loop es vivir el día una y otra vez.",
+   code:{lang:"Arduino (C++)", body:"void setup() {\n  pinMode(LED_BUILTIN, OUTPUT); // configurar pin\n}\n\nvoid loop() {\n  digitalWrite(LED_BUILTIN, HIGH); // LED encendido\n  delay(1000);                     // esperar 1 s\n  digitalWrite(LED_BUILTIN, LOW);  // LED apagado\n  delay(1000);\n}"},
+   quiz:{q:"¿Qué función se ejecuta una sola vez al encender el Arduino?", opts:["loop()","setup()","main()"], a:1, ex:"setup() corre una vez al inicio; loop() se repite indefinidamente."}},
+
+  {y:3, subj:"Taller de Programación", ic:"🌉", title:"PyFirmata: el puente Python ↔ Arduino",
+   tags:["pyfirmata","puente","python","arduino","firmata"],
+   teoria:"<b>PyFirmata</b> permite controlar un Arduino <b>desde Python</b>, sin reprogramar la placa cada vez. Cargás una vez el firmware <b>StandardFirmata</b> en el Arduino y después tu script de Python le da órdenes en tiempo real. Es el corazón del hilo conductor de ACPI: une la lógica (Python) con el mundo físico (Arduino).",
+   analogia:"Es un <b>control remoto</b>: el Arduino es el televisor (ya tiene su firmware) y Python es el control que le manda señales sin abrir el aparato.",
+   code:{lang:"Python (PyFirmata)", body:"from pyfirmata import Arduino, util\nimport time\n\nplaca = Arduino('COM3')   # o '/dev/ttyUSB0' en Linux\n\nfor _ in range(5):\n    placa.digital[13].write(1)  # LED on\n    time.sleep(1)\n    placa.digital[13].write(0)  # LED off\n    time.sleep(1)\n\nplaca.exit()"},
+   quiz:{q:"¿Qué firmware hay que cargar en el Arduino para usar PyFirmata?", opts:["Blink","StandardFirmata","Bootloader"], a:1, ex:"StandardFirmata es el sketch que habilita el protocolo Firmata para controlar la placa desde Python."}},
+
+  /* ===================== 3° — INFORMÁTICA APLICADA ===================== */
+  {y:3, subj:"Informática Aplicada", ic:"🖥️", title:"El Sistema Operativo",
+   tags:["so","sistema operativo","recursos","procesos"],
+   teoria:"El <b>Sistema Operativo</b> (Windows, Linux, etc.) es el software que administra el hardware y hace de intermediario entre vos y la máquina. Gestiona la <b>memoria</b>, los <b>procesos</b>, los <b>archivos</b> y los dispositivos. Sin SO, cada programa tendría que hablarle directo al hardware.",
+   analogia:"Es el <b>gerente de un edificio</b>: reparte los recursos (luz, agua, ascensor), organiza a todos y evita que se choquen entre sí.",
+   code:{lang:"Terminal (Linux)", body:"pwd          # mostrar carpeta actual\nls -l        # listar archivos con detalle\ntop          # ver procesos en ejecucion\ndf -h        # espacio en disco"},
+   quiz:{q:"¿Cuál de estas tareas hace el Sistema Operativo?", opts:["Diseñar circuitos","Administrar memoria y procesos","Soldar componentes"], a:1, ex:"El SO administra los recursos del sistema: memoria, procesos, archivos y dispositivos."}},
+
+  {y:3, subj:"Informática Aplicada", ic:"🗂️", title:"Gestión de archivos y rutas",
+   tags:["archivos","carpetas","rutas","organizacion"],
+   teoria:"Los datos se guardan en <b>archivos</b> organizados en <b>carpetas</b> (directorios) con estructura de árbol. Una <b>ruta</b> es la dirección de un archivo. Puede ser <b>absoluta</b> (desde la raíz) o <b>relativa</b> (desde donde estás). Saber organizar el proyecto es clave para no perder trabajo.",
+   analogia:"Una <b>biblioteca</b>: las estanterías son carpetas y los libros son archivos. La ruta es la señalética que te lleva al libro exacto.",
+   code:{lang:"Estructura sugerida", body:"proyecto_semaforo/\n  codigo/\n    semaforo.py\n    arduino_firmata.ino\n  docs/\n    index.html\n    estilos.css\n  imagenes/\n    esquema.png\n  README.txt"},
+   quiz:{q:"Una ruta que empieza desde la raíz del disco es...", opts:["relativa","absoluta","temporal"], a:1, ex:"La ruta absoluta indica la ubicación completa desde la raíz; la relativa parte de la carpeta actual."}},
+
+  {y:3, subj:"Informática Aplicada", ic:"🏗️", title:"HTML: el esqueleto de la web",
+   tags:["html","web","etiquetas","documentar"],
+   teoria:"<b>HTML</b> define la <b>estructura y el contenido</b> de una página: títulos, párrafos, imágenes, listas y enlaces. Se escribe con <b>etiquetas</b> que se abren y se cierran. En ACPI lo usamos para documentar cada proyecto en una web propia.",
+   analogia:"Es el <b>esqueleto y los ladrillos</b> de una casa: define qué hay y dónde, pero todavía sin pintura ni decoración.",
+   code:{lang:"HTML", body:"<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Proyecto Semaforo</title>\n</head>\n<body>\n  <h1>Semaforo con Arduino</h1>\n  <p>Documentacion de nuestro proyecto.</p>\n  <img src=\"imagenes/esquema.png\" alt=\"Esquema\">\n</body>\n</html>"},
+   quiz:{q:"¿Qué define principalmente el HTML?", opts:["Los colores y fuentes","La estructura y el contenido","La velocidad del sitio"], a:1, ex:"HTML define estructura y contenido; el estilo visual lo aporta CSS."}},
+
+  {y:3, subj:"Informática Aplicada", ic:"🎨", title:"CSS: el estilo visual",
+   tags:["css","estilo","diseño","colores"],
+   teoria:"<b>CSS</b> se encarga del <b>aspecto</b>: colores, tipografías, tamaños, espaciados y posición. Se conecta al HTML mediante <b>selectores</b> que apuntan a las etiquetas. Separar estructura (HTML) de estilo (CSS) es una buena práctica fundamental.",
+   analogia:"Si el HTML es el esqueleto de la casa, el CSS es la <b>pintura, los muebles y la decoración</b>: lo que la hace linda y única.",
+   code:{lang:"CSS", body:"body {\n  font-family: Arial, sans-serif;\n  background: #0b0f1a;\n  color: #e8eeff;\n}\nh1 {\n  color: #00e5ff;\n  text-align: center;\n}"},
+   quiz:{q:"¿Para qué sirve CSS?", opts:["Para la lógica del programa","Para el estilo visual de la página","Para conectar Arduino"], a:1, ex:"CSS controla la presentación visual: colores, fuentes, posiciones y tamaños."}},
+
+  /* ===================== 4° — ALGORITMOS Y PROGRAMACIÓN ===================== */
+  {y:4, subj:"Algoritmos y Programación", ic:"🗺️", title:"¿Qué es un algoritmo?",
+   tags:["algoritmo","pasos","logica","resolucion"],
+   teoria:"Un <b>algoritmo</b> es una secuencia <b>finita, ordenada y no ambigua</b> de pasos para resolver un problema. Antes de escribir código, conviene pensar el algoritmo (en pseudocódigo o diagrama de flujo). Un buen algoritmo es claro, correcto y eficiente.",
+   analogia:"Las <b>instrucciones para armar un mueble</b>: pasos numerados, sin saltos ni ambigüedades, que cualquiera puede seguir y obtener el mismo resultado.",
+   code:{lang:"Pseudocódigo", body:"ALGORITMO mayor_de_dos\n  LEER a, b\n  SI a > b ENTONCES\n     MOSTRAR a\n  SINO\n     MOSTRAR b\n  FIN SI\nFIN"},
+   quiz:{q:"Una característica esencial de todo algoritmo es que sea...", opts:["infinito","finito y no ambiguo","escrito en Python"], a:1, ex:"Un algoritmo debe terminar (finito) y no dejar lugar a dudas en cada paso (no ambiguo)."}},
+
+  {y:4, subj:"Algoritmos y Programación", ic:"📋", title:"Listas en Python",
+   tags:["listas","estructura","indices","append"],
+   teoria:"Una <b>lista</b> guarda varios valores en orden, accesibles por su <b>índice</b> (empezando en 0). Es <b>mutable</b>: podés agregar, quitar o cambiar elementos. Es la estructura de datos más usada de Python.",
+   analogia:"Un <b>tren de vagones</b> numerados: cada vagón (índice) lleva una carga (valor) y podés enganchar o desenganchar vagones.",
+   code:{lang:"Python", body:"sensores = [\"temp\", \"luz\", \"humedad\"]\nprint(sensores[0])      # temp\nsensores.append(\"gas\")  # agregar al final\nsensores[1] = \"presion\" # modificar\nprint(len(sensores))    # 4"},
+   quiz:{q:"¿Cuál es el índice del primer elemento de una lista en Python?", opts:["1","0","-1"], a:1, ex:"En Python los índices empiezan en 0."}},
+
+  {y:4, subj:"Algoritmos y Programación", ic:"🍽️", title:"Pilas (Stack · LIFO)",
+   tags:["pila","stack","lifo","estructura"],
+   teoria:"Una <b>pila</b> sigue la regla <b>LIFO</b>: <i>Last In, First Out</i> (el último en entrar es el primero en salir). Operaciones: <b>push</b> (apilar) y <b>pop</b> (desapilar). Se usa para deshacer acciones (Ctrl+Z), navegación atrás, etc.",
+   analogia:"Una <b>pila de platos</b>: ponés y sacás siempre desde arriba. El último que apilaste es el primero que agarrás.",
+   code:{lang:"Python", body:"pila = []\npila.append(\"A\")   # push\npila.append(\"B\")\npila.append(\"C\")\nprint(pila.pop())   # C  (sale el ultimo)\nprint(pila.pop())   # B\nprint(pila)         # ['A']"},
+   quiz:{q:"En una pila (LIFO), ¿cuál elemento sale primero?", opts:["El primero que entró","El último que entró","El del medio"], a:1, ex:"LIFO: el último en entrar es el primero en salir."}},
+
+  {y:4, subj:"Algoritmos y Programación", ic:"🏧", title:"Colas (Queue · FIFO)",
+   tags:["cola","queue","fifo","deque"],
+   teoria:"Una <b>cola</b> sigue la regla <b>FIFO</b>: <i>First In, First Out</i> (el primero en entrar es el primero en salir). Operaciones: <b>enqueue</b> (encolar) y <b>dequeue</b> (desencolar). Ideal para procesar tareas en orden de llegada. En Python conviene <code>deque</code>.",
+   analogia:"La <b>fila del banco</b>: el primero que llegó es el primero que lo atienden. Nadie se cuela.",
+   code:{lang:"Python", body:"from collections import deque\n\ncola = deque()\ncola.append(\"tarea1\")   # enqueue\ncola.append(\"tarea2\")\ncola.append(\"tarea3\")\nprint(cola.popleft())   # tarea1 (sale el primero)\nprint(cola.popleft())   # tarea2"},
+   quiz:{q:"En una cola (FIFO), ¿cuál elemento sale primero?", opts:["El último que entró","El primero que entró","Cualquiera al azar"], a:1, ex:"FIFO: el primero en entrar es el primero en salir, como en una fila."}},
+
+  {y:4, subj:"Algoritmos y Programación", ic:"📒", title:"Diccionarios (clave-valor)",
+   tags:["diccionario","dict","clave","valor"],
+   teoria:"Un <b>diccionario</b> guarda pares <b>clave → valor</b>. En lugar de acceder por posición, accedés por una clave con significado. Es rapidísimo para buscar datos asociados.",
+   analogia:"Una <b>agenda de contactos</b>: buscás por nombre (clave) y obtenés el teléfono (valor), sin recorrer toda la agenda.",
+   code:{lang:"Python", body:"lectura = {\"temp\": 23.4, \"hum\": 60, \"luz\": 800}\nprint(lectura[\"temp\"])      # 23.4\nlectura[\"gas\"] = 0.02       # agregar par\nfor clave, valor in lectura.items():\n    print(clave, \"=\", valor)"},
+   quiz:{q:"¿Cómo accedés a un valor en un diccionario?", opts:["Por su índice numérico","Por su clave","Por su color"], a:1, ex:"En un diccionario se accede al valor usando su clave asociada."}},
+
+  {y:4, subj:"Algoritmos y Programación", ic:"🔍", title:"Búsqueda lineal vs binaria",
+   tags:["busqueda","binaria","lineal","eficiencia"],
+   teoria:"La <b>búsqueda lineal</b> revisa elemento por elemento (sirve siempre, pero es lenta en listas grandes). La <b>búsqueda binaria</b> es mucho más rápida, pero exige que la lista esté <b>ordenada</b>: divide a la mitad en cada paso.",
+   analogia:"Buscar una palabra en el diccionario: la lineal lee página por página; la binaria abre al medio y descarta media guía cada vez.",
+   code:{lang:"Python", body:"def busqueda_binaria(lista, objetivo):\n    ini, fin = 0, len(lista) - 1\n    while ini <= fin:\n        medio = (ini + fin) // 2\n        if lista[medio] == objetivo:\n            return medio\n        elif lista[medio] < objetivo:\n            ini = medio + 1\n        else:\n            fin = medio - 1\n    return -1\n\nprint(busqueda_binaria([1,3,5,7,9,11], 7))  # 3"},
+   quiz:{q:"¿Qué necesita la lista para poder usar búsqueda binaria?", opts:["Estar ordenada","Tener números pares","Ser muy corta"], a:0, ex:"La búsqueda binaria solo funciona sobre listas ordenadas."}},
+
+  {y:4, subj:"Algoritmos y Programación", ic:"🃏", title:"Ordenamiento: Bubble Sort",
+   tags:["ordenamiento","bubble","sort","algoritmo"],
+   teoria:"Ordenar es reacomodar datos según un criterio. El <b>Bubble Sort</b> compara pares vecinos y los intercambia si están en el orden incorrecto, repitiendo hasta que todo queda ordenado. Es simple para aprender, aunque lento para listas grandes.",
+   analogia:"Ordenar <b>cartas en la mano</b>: vas comparando dos cartas a la vez y las vas intercambiando hasta que quedan en orden.",
+   code:{lang:"Python", body:"def bubble_sort(lista):\n    n = len(lista)\n    for i in range(n):\n        for j in range(0, n - i - 1):\n            if lista[j] > lista[j + 1]:\n                lista[j], lista[j + 1] = lista[j + 1], lista[j]\n    return lista\n\nprint(bubble_sort([5, 2, 9, 1, 3]))  # [1, 2, 3, 5, 9]"},
+   quiz:{q:"¿Qué hace el Bubble Sort en cada paso?", opts:["Divide la lista al medio","Compara e intercambia elementos vecinos","Borra el menor"], a:1, ex:"Compara pares adyacentes y los intercambia si están desordenados."}},
+
+  /* ===================== 5° — DISPOSITIVOS ELECTRÓNICOS PROGRAMABLES ===================== */
+  {y:5, subj:"Dispositivos Electrónicos Programables", ic:"🧠", title:"Arquitectura de un microcontrolador",
+   tags:["microcontrolador","arquitectura","risc","cpu"],
+   teoria:"Un <b>microcontrolador</b> es una computadora completa en un solo chip: integra la <b>CPU</b>, la <b>memoria</b> (Flash para el programa y RAM para los datos) y los <b>periféricos</b> (ADC, timers, puertos GPIO, UART). La mayoría usa arquitectura <b>RISC</b> (instrucciones simples y veloces). A diferencia del microprocesador de una PC, no necesita chips externos para funcionar.",
+   analogia:"Es una <b>casa monoambiente equipada</b>: en un solo espacio tenés cocina (CPU), placard (memoria) y ventanas (puertos), todo junto y listo para usar.",
+   code:{lang:"Concepto", body:"MICROCONTROLADOR (1 solo chip)\n+----------------------------------+\n|  CPU   |  Flash (programa)       |\n|        |  RAM   (datos)          |\n|  ADC   |  Timers |  GPIO | UART  |\n+----------------------------------+\nTodo integrado: no necesita chips externos"},
+   quiz:{q:"¿Qué integra un microcontrolador en un solo chip?", opts:["Solo la CPU","CPU, memoria y periféricos","Solo memoria"], a:1, ex:"El microcontrolador integra CPU, memoria (Flash y RAM) y periféricos en un único chip."}},
+
+  {y:5, subj:"Dispositivos Electrónicos Programables", ic:"📡", title:"Del Arduino al ESP32",
+   tags:["esp32","wifi","microcontrolador","iot"],
+   teoria:"El <b>ESP32</b> es un microcontrolador más potente que el Arduino UNO, con <b>WiFi y Bluetooth integrados</b>, más memoria y un ADC de 12 bits. Es el salto natural hacia proyectos conectados (IoT) y el antecedente directo de MQTT y SCADA que verás en 6°.",
+   analogia:"Si el Arduino es una <b>bici</b>, el ESP32 es una <b>moto con GPS</b>: hace lo mismo y además se conecta al mundo por su cuenta.",
+   code:{lang:"Arduino (ESP32)", body:"#include <WiFi.h>\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.begin(\"MiRed\", \"clave123\");\n  while (WiFi.status() != WL_CONNECTED) {\n    delay(500); Serial.print(\".\");\n  }\n  Serial.println(\"\\nConectado: \" + WiFi.localIP().toString());\n}\nvoid loop() {}"},
+   quiz:{q:"¿Qué ventaja clave tiene el ESP32 sobre el Arduino UNO?", opts:["Es más barato siempre","Trae WiFi y Bluetooth integrados","No necesita código"], a:1, ex:"El ESP32 incorpora conectividad WiFi y Bluetooth, ideal para IoT."}},
+
+  {y:5, subj:"Dispositivos Electrónicos Programables", ic:"📈", title:"Periféricos internos: ADC y Timers",
+   tags:["adc","timer","perifericos","conversion"],
+   teoria:"Dentro del micro hay módulos dedicados que trabajan en paralelo a la CPU. El <b>ADC</b> convierte señales analógicas en números; los <b>Timers</b> miden tiempo o cuentan eventos con precisión. Usarlos bien te permite leer sensores y generar señales (PWM) sin frenar el programa principal.",
+   analogia:"Son los <b>empleados especializados</b> del micro: mientras la CPU dirige, el ADC mide y el timer cronometra, cada uno en lo suyo.",
+   code:{lang:"Arduino (ESP32)", body:"unsigned long previo = 0;\n\nvoid loop() {\n  // Timer por software: actuar cada 1000 ms\n  if (millis() - previo >= 1000) {\n    previo = millis();\n    int lectura = analogRead(34);        // ADC\n    float v = lectura * 3.3 / 4095.0;\n    Serial.println(v, 2);\n  }\n}"},
+   quiz:{q:"¿Para qué sirve un Timer interno del microcontrolador?", opts:["Para medir tiempo o contar eventos sin frenar la CPU","Para guardar el programa","Para conectarse a WiFi"], a:0, ex:"Los timers miden tiempo y cuentan eventos de forma precisa, liberando a la CPU."}},
+
+  {y:5, subj:"Dispositivos Electrónicos Programables", ic:"🔗", title:"Comunicación con periféricos: I2C y SPI",
+   tags:["i2c","spi","perifericos","comunicacion"],
+   teoria:"Los micros se comunican con sensores y módulos externos mediante protocolos serie. <b>I2C</b> usa solo 2 líneas (datos y reloj) y permite varios dispositivos, cada uno con su dirección. <b>SPI</b> es más rápido pero usa más líneas. Elegir uno u otro depende de la velocidad y la cantidad de dispositivos.",
+   analogia:"I2C es un <b>grupo de WhatsApp</b> (todos sobre 2 cables, cada uno con su nombre); SPI es una <b>llamada directa</b>, más veloz y uno a uno.",
+   code:{lang:"Arduino (escáner I2C)", body:"#include <Wire.h>\n\nvoid setup() {\n  Wire.begin();             // iniciar bus I2C\n  Serial.begin(115200);\n  for (byte dir = 1; dir < 127; dir++) {\n    Wire.beginTransmission(dir);\n    if (Wire.endTransmission() == 0)\n      Serial.println(dir, HEX);  // dispositivo detectado\n  }\n}\nvoid loop() {}"},
+   quiz:{q:"¿Cuántas líneas usa el bus I2C?", opts:["1","2 (datos y reloj)","8"], a:1, ex:"I2C funciona con 2 líneas: una de datos (SDA) y una de reloj (SCL)."}},
+
+  /* ===================== 5° — REDES Y COMUNICACIÓN ===================== */
+  {y:5, subj:"Redes y Comunicación", ic:"🌐", title:"El modelo OSI y TCP/IP",
+   tags:["osi","tcp/ip","redes","capas"],
+   teoria:"Las redes se organizan en <b>capas</b>, donde cada una cumple una función y se apoya en la de abajo. El modelo <b>OSI</b> tiene 7 capas (de física a aplicación); en la práctica usamos <b>TCP/IP</b>, que las agrupa en 4. Pensar en capas te ayuda a entender y diagnosticar problemas de red.",
+   analogia:"Es como <b>enviar una carta</b>: vos escribís (aplicación), la metés en un sobre (transporte), el correo la rutea (red) y el camión la transporta (física). Cada nivel hace su parte.",
+   code:{lang:"Concepto", body:"Modelo OSI (7 capas)        TCP/IP (4 capas)\n7 Aplicacion  ----------\\\n6 Presentacion           >  Aplicacion\n5 Sesion      ----------/\n4 Transporte  ----------- Transporte (TCP/UDP)\n3 Red         ----------- Internet (IP)\n2 Enlace      ----------\\\n1 Fisica      ----------/  Acceso a la red"},
+   quiz:{q:"¿Cuántas capas tiene el modelo OSI?", opts:["4","7","10"], a:1, ex:"El modelo OSI define 7 capas; TCP/IP las resume en 4."}},
+
+  {y:5, subj:"Redes y Comunicación", ic:"🔢", title:"Direcciones IP y configuración de red",
+   tags:["ip","red","mascara","gateway"],
+   teoria:"Cada dispositivo en una red tiene una <b>dirección IP</b> única (ej. 192.168.1.10). La <b>máscara de subred</b> define qué parte de la dirección es la red y qué parte es el host. El <b>gateway</b> es la puerta de salida hacia otras redes. Configurar bien estos tres datos es esencial para que los equipos se comuniquen.",
+   analogia:"La IP es la <b>dirección postal</b> del equipo; la máscara dice qué casas son del mismo barrio; el gateway es la <b>salida del barrio</b> hacia el resto de la ciudad.",
+   code:{lang:"Terminal", body:"ipconfig            # Windows: ver IP, mascara y gateway\nping 192.168.1.1    # probar conexion con el gateway\n\n# Configuracion tipica de un equipo:\n# IP:       192.168.1.10\n# Mascara:  255.255.255.0\n# Gateway:  192.168.1.1"},
+   quiz:{q:"¿Qué identifica de forma única a un equipo dentro de una red?", opts:["Su color","Su dirección IP","Su marca"], a:1, ex:"La dirección IP identifica de forma única a cada dispositivo en la red."}},
+
+  {y:5, subj:"Redes y Comunicación", ic:"🏭", title:"Protocolos industriales: el camino al SCADA",
+   tags:["modbus","protocolo","industrial","buses"],
+   teoria:"En la industria, los equipos se comunican con protocolos específicos como <b>Modbus</b> (clásico, sobre serie o TCP) y otros buses de campo. Definen cómo se piden y entregan los datos entre PLCs, sensores y la supervisión. Son la base sobre la que en 6° se montan MQTT y SCADA.",
+   analogia:"Son los <b>idiomas oficiales</b> de la fábrica: para que máquinas de distintos fabricantes se entiendan, todas hablan el mismo protocolo.",
+   code:{lang:"Concepto (Modbus)", body:"Modbus: esquema peticion -> respuesta (maestro/esclavo)\n\nMaestro (SCADA/PLC) --> \"leer registro 40001\" --> Esclavo (sensor)\nEsclavo             --> \"valor = 234\"          --> Maestro\n\nVariantes: Modbus RTU (serie) y Modbus TCP (Ethernet)"},
+   quiz:{q:"¿Qué protocolo industrial clásico conecta PLCs y dispositivos?", opts:["HTTP","Modbus","Bluetooth"], a:1, ex:"Modbus es un protocolo industrial clásico, base de la comunicación en sistemas de control."}},
+
+  /* ===================== 5° — SENSORES Y TRANSDUCTORES ===================== */
+  {y:5, subj:"Sensores y Transductores", ic:"🌡️", title:"Sensores y transductores: clasificación",
+   tags:["sensor","transductor","medicion","variables"],
+   teoria:"Un <b>transductor</b> convierte una magnitud física (temperatura, presión, luz) en otra, generalmente eléctrica. El <b>sensor</b> es el elemento que capta esa magnitud. Se clasifican según la variable que miden (temperatura, presión, nivel, proximidad) y según si son <b>activos</b> (generan su propia señal) o <b>pasivos</b> (necesitan alimentación).",
+   analogia:"Son los <b>sentidos</b> del sistema: el termómetro es el tacto para el calor y el sensor de luz son los ojos.",
+   code:{lang:"Arduino (LM35)", body:"// Sensor de temperatura LM35 (10 mV por grado)\nint lectura = analogRead(34);\nfloat volt = lectura * 3.3 / 4095.0;\nfloat tempC = volt * 100.0;\nSerial.print(\"Temperatura: \");\nSerial.println(tempC);"},
+   quiz:{q:"¿Qué hace un transductor?", opts:["Almacena datos","Convierte una magnitud física en una señal (eléctrica)","Amplifica el sonido"], a:1, ex:"El transductor transforma una magnitud física en otra señal, normalmente eléctrica."}},
+
+  {y:5, subj:"Sensores y Transductores", ic:"🎚️", title:"Acondicionamiento de señal",
+   tags:["acondicionamiento","señal","amplificacion","filtrado"],
+   teoria:"La señal cruda de un sensor suele ser <b>débil, ruidosa</b> o estar fuera del rango que el ADC necesita. El <b>acondicionamiento</b> la prepara: la <b>amplifica</b> (la agranda), la <b>filtra</b> (le saca el ruido) y <b>adapta</b> su rango. Sin este paso, las mediciones serían poco confiables.",
+   analogia:"Es el <b>ecualizador</b> entre el sensor y el micro: limpia y ajusta la señal para que llegue clara, como afinar una radio con interferencia.",
+   code:{lang:"Concepto", body:"Sensor (señal debil / ruidosa)\n   |\n[ Amplificacion ]  -> agranda la señal\n   |\n[ Filtrado ]       -> elimina el ruido\n   |\n[ Adaptacion ]     -> ajusta al rango del ADC (0-3.3 V)\n   |\nADC del micro  ->  valor confiable"},
+   quiz:{q:"¿Qué hace el acondicionamiento de señal?", opts:["Borra los datos del sensor","Amplifica, filtra y adapta la señal del sensor","Apaga el sensor"], a:1, ex:"El acondicionamiento amplifica, filtra y adapta la señal para que el ADC la lea de forma confiable."}},
+
+  /* ===================== 6° — SISTEMAS EMBEBIDOS ===================== */
+  {y:6, subj:"Sistemas Embebidos", ic:"🧠", title:"¿Qué es un sistema embebido?",
+   tags:["embebido","dedicado","firmware","hardware"],
+   teoria:"Un <b>sistema embebido</b> es una computadora <b>dedicada a una tarea específica</b>, integrada dentro de un dispositivo mayor. No es de propósito general como una PC: hace una sola cosa, de forma confiable y eficiente. Están en lavarropas, autos, semáforos y maquinaria industrial.",
+   analogia:"Es el <b>cerebro especializado</b> dentro de un electrodoméstico: el microondas no navega internet, solo controla muy bien su tarea.",
+   code:{lang:"Concepto", body:"PC de proposito general  ->  hace de todo\nSistema embebido         ->  una sola tarea, dedicada\n\nEjemplos:\n - control del ABS de un auto\n - termostato de una caldera\n - PLC de una linea de produccion"},
+   quiz:{q:"¿Qué distingue a un sistema embebido de una PC común?", opts:["Es más caro","Está dedicado a una tarea específica","No usa electricidad"], a:1, ex:"El sistema embebido está diseñado para una función específica, no para uso general."}},
+
+  {y:6, subj:"Sistemas Embebidos", ic:"📍", title:"GPIO: entradas y salidas digitales",
+   tags:["gpio","pines","digital","bajo nivel"],
+   teoria:"<b>GPIO</b> (General Purpose Input/Output) son los pines que el micro usa para comunicarse con el mundo: leerlos como <b>entrada</b> (botón, sensor) o usarlos como <b>salida</b> (LED, relé). Trabajar el bajo nivel implica entender niveles lógicos, resistencias pull-up/pull-down y corriente máxima.",
+   analogia:"Son los <b>enchufes y interruptores</b> del cerebro: por unos entra información, por otros sale energía para actuar.",
+   code:{lang:"Arduino / ESP32", body:"pinMode(4, INPUT_PULLUP); // boton con pull-up interno\npinMode(2, OUTPUT);       // salida\n\nif (digitalRead(4) == LOW) {  // boton presionado\n  digitalWrite(2, HIGH);\n} else {\n  digitalWrite(2, LOW);\n}"},
+   quiz:{q:"¿Qué significa la sigla GPIO?", opts:["General Purpose Input/Output","Global Power In/Out","Graphic Pin Order"], a:0, ex:"GPIO = General Purpose Input/Output, pines de entrada/salida de propósito general."}},
+
+  {y:6, subj:"Sistemas Embebidos", ic:"⏱️", title:"Interrupciones y timers",
+   tags:["interrupciones","timer","tiempo real","isr"],
+   teoria:"Una <b>interrupción</b> permite que el micro reaccione <b>al instante</b> a un evento (un pulso, un botón) sin estar preguntando todo el tiempo (polling). El código que responde se llama <b>ISR</b>. Los <b>timers</b> ejecutan acciones a intervalos exactos. Son clave para sistemas en tiempo real.",
+   analogia:"Es el <b>timbre de tu casa</b>: no mirás la puerta cada 5 segundos; seguís con lo tuyo y, cuando suena, atendés de inmediato.",
+   code:{lang:"Arduino", body:"const byte PIN = 2;\nvolatile int pulsos = 0;\n\nvoid contar() { pulsos++; }   // ISR\n\nvoid setup() {\n  pinMode(PIN, INPUT_PULLUP);\n  attachInterrupt(digitalPinToInterrupt(PIN), contar, FALLING);\n}\nvoid loop() { /* trabajo normal */ }"},
+   quiz:{q:"¿Qué ventaja da una interrupción frente al polling?", opts:["Consume más código","Responde al evento al instante","Apaga el micro"], a:1, ex:"La interrupción reacciona inmediatamente sin tener que consultar el estado constantemente."}},
+
+  {y:6, subj:"Sistemas Embebidos", ic:"📈", title:"Lectura analógica (ADC)",
+   tags:["adc","analogico","conversion","sensor"],
+   teoria:"El mundo real es <b>analógico</b> (infinitos valores), pero el micro es <b>digital</b>. El <b>ADC</b> (Conversor Analógico-Digital) traduce un voltaje a un número. Su <b>resolución</b> (en bits) define cuántos pasos distingue: 10 bits = 0..1023; 12 bits (ESP32) = 0..4095.",
+   analogia:"Es como medir con una <b>regla</b>: cuantas más rayitas (bits), más fina la medición de algo continuo.",
+   code:{lang:"Arduino", body:"int lectura = analogRead(34);        // 0..4095 en ESP32\nfloat voltaje = lectura * 3.3 / 4095.0;\nSerial.println(voltaje, 2);          // ej: 1.65 V"},
+   quiz:{q:"¿Qué hace un ADC?", opts:["Convierte digital a analógico","Convierte una señal analógica en un número digital","Amplifica el sonido"], a:1, ex:"El ADC convierte un voltaje analógico en un valor digital que el micro puede procesar."}},
+
+  /* ===================== 6° — SISTEMAS SCADA ===================== */
+  {y:6, subj:"Sistemas SCADA", ic:"🏭", title:"¿Qué es un sistema SCADA?",
+   tags:["scada","supervision","industria","control"],
+   teoria:"<b>SCADA</b> significa <i>Supervisory Control And Data Acquisition</i> (Control Supervisor y Adquisición de Datos). Es el sistema que <b>monitorea y controla</b> procesos industriales desde una sala central: recoge datos de sensores y PLCs, los muestra en pantallas (HMI) y permite actuar a distancia.",
+   analogia:"Es la <b>sala de control de una represa</b>: desde una pared de pantallas, los operadores ven todo el proceso y abren o cierran compuertas sin estar físicamente ahí.",
+   code:{lang:"Arquitectura típica", body:"Campo (sensores/actuadores)\n     |\n   PLC  <- controla la planta\n     |\n  Red industrial (MQTT / Modbus)\n     |\n  SCADA + HMI  <- supervision y control central"},
+   quiz:{q:"¿Qué significa la 'S' inicial de SCADA?", opts:["System","Supervisory","Serial"], a:1, ex:"SCADA = Supervisory Control And Data Acquisition."}},
+
+  {y:6, subj:"Sistemas SCADA", ic:"🟦", title:"PLC Siemens S7-1200",
+   tags:["plc","siemens","s7-1200","industrial"],
+   teoria:"Un <b>PLC</b> (Controlador Lógico Programable) es una computadora industrial <b>robusta</b>, diseñada para soportar ambientes hostiles (polvo, vibración, temperatura) y controlar máquinas con alta confiabilidad. El <b>Siemens S7-1200</b> que tenemos en el taller se programa con TIA Portal, típicamente en lenguaje Ladder.",
+   analogia:"Es el <b>cerebro de fábrica</b>: un Arduino con casco y botas de seguridad, hecho para no fallar nunca en la línea de producción.",
+   code:{lang:"Ladder (concepto)", body:"|--[ /I0.0 ]----[ I0.1 ]----( Q0.0 )--|\n  Boton paro   Boton marcha   Motor\n\n// Si NO hay paro Y SI hay marcha -> activa el motor (Q0.0)"},
+   quiz:{q:"¿Por qué se usa un PLC en lugar de una PC común en la industria?", opts:["Es más bonito","Es robusto y muy confiable en ambientes hostiles","Tiene más juegos"], a:1, ex:"El PLC está diseñado para entornos industriales exigentes con máxima confiabilidad."}},
+
+  {y:6, subj:"Sistemas SCADA", ic:"📨", title:"MQTT: mensajería entre máquinas",
+   tags:["mqtt","iot","publish","subscribe","broker"],
+   teoria:"<b>MQTT</b> es un protocolo liviano de mensajería ideal para IoT. Funciona con <b>publicación/suscripción</b>: los dispositivos publican mensajes en <b>topics</b> a través de un <b>broker</b>, y otros se suscriben a esos topics. Desacopla quién envía de quién recibe.",
+   analogia:"Es un sistema de <b>correo con carteleras</b>: publicás una carta en la cartelera 'temperatura' y todos los interesados en ese tema la reciben, sin conocerse entre sí.",
+   code:{lang:"Python (paho-mqtt)", body:"import paho.mqtt.client as mqtt\n\ncli = mqtt.Client()\ncli.connect(\"broker.hivemq.com\", 1883)\n\n# Publicar una medicion\ncli.publish(\"acpi/planta/temp\", \"23.4\")\nprint(\"Mensaje enviado al topic acpi/planta/temp\")"},
+   quiz:{q:"En MQTT, ¿qué intermediario reparte los mensajes?", opts:["El router","El broker","El sensor"], a:1, ex:"El broker recibe las publicaciones y las distribuye a los suscriptores de cada topic."}},
+
+  {y:6, subj:"Sistemas SCADA", ic:"🔗", title:"Node-RED: flujos visuales",
+   tags:["node-red","flujos","visual","integracion"],
+   teoria:"<b>Node-RED</b> es una herramienta de <b>programación visual</b> por flujos: arrastrás <b>nodos</b> y los conectás con cables para definir cómo viajan y se transforman los datos. Conecta MQTT, bases de datos, dashboards y hardware sin escribir mucho código. Une todo el ecosistema en 6°.",
+   analogia:"Es como <b>conectar mangueras</b>: cada nodo es una pieza (una entrada, un filtro, una salida) y vos armás el recorrido del agua (los datos) enchufándolas.",
+   code:{lang:"Node-RED (function node)", body:"// Nodo 'function': procesa el mensaje entrante\nlet temp = parseFloat(msg.payload);\nif (temp > 30) {\n    msg.alarma = \"ALTA\";\n} else {\n    msg.alarma = \"OK\";\n}\nreturn msg;"},
+   quiz:{q:"¿Cómo se programa principalmente en Node-RED?", opts:["Escribiendo ensamblador","Conectando nodos en un flujo visual","Soldando placas"], a:1, ex:"Node-RED usa programación visual basada en nodos conectados por cables."}},
+
+  {y:6, subj:"Sistemas SCADA", ic:"📟", title:"HMI: interfaz humano-máquina",
+   tags:["hmi","interfaz","dashboard","operador"],
+   teoria:"La <b>HMI</b> (Human-Machine Interface) es la <b>pantalla</b> donde el operador ve el estado del proceso y lo controla: valores, gráficos, alarmas y botones. Un buen diseño de HMI prioriza la <b>claridad</b>: que de un vistazo se entienda si todo está bien o hay un problema (acá se nota lo que aprendiste de HTML/CSS y UX).",
+   analogia:"Es el <b>tablero de un auto</b>: velocímetro, luces de alerta y comandos esenciales, ordenados para entenderlos sin distraerse del manejo.",
+   code:{lang:"Buenas prácticas HMI", body:"- Verde = normal | Amarillo = atencion | Rojo = alarma\n- Mostrar primero lo critico, jerarquia visual clara\n- Numeros grandes y legibles, sin saturar de colores\n- Agrupar informacion relacionada\n- Confirmar acciones peligrosas (ej: detener bomba)"},
+   quiz:{q:"¿Qué prioriza un buen diseño de HMI?", opts:["Muchos colores y animaciones","Claridad para entender el estado de un vistazo","Esconder las alarmas"], a:1, ex:"La HMI debe comunicar el estado del proceso de forma clara e inmediata."}},
+
+  {y:6, subj:"Sistemas SCADA", ic:"🏆", title:"Proyecto Expotécnica: integrá todo",
+   tags:["expotecnica","proyecto","integrador","final"],
+   teoria:"La <b>Expotécnica</b> es la vidriera donde se integra todo el hilo conductor: la <b>lógica</b> en Python (3°/4°), el <b>hardware</b> con Arduino/ESP32 (3°/5°), el <b>puente</b> PyFirmata, la <b>documentación</b> web en HTML/CSS (3°) y la <b>industrialización</b> con Node-RED, MQTT, PLC y SCADA (6°). El objetivo: un prototipo que resuelva un problema real, como la gestión sostenible del agua.",
+   analogia:"Es el <b>partido final</b> donde se ven todas las jugadas que entrenaste durante años, funcionando en equipo.",
+   code:{lang:"Checklist del proyecto", body:"[ ] Problema real bien definido\n[ ] Hardware: sensores + actuadores funcionando\n[ ] Logica en Python clara y comentada\n[ ] Comunicacion (PyFirmata / MQTT) estable\n[ ] HMI / dashboard de supervision\n[ ] Web de documentacion (HTML + CSS)\n[ ] Demo en vivo ensayada\n[ ] Uso de software/hardware open source"},
+   quiz:{q:"¿Cuál es el espíritu del proyecto de Expotécnica?", opts:["Mostrar una sola materia","Integrar todo lo aprendido en un problema real","Copiar un proyecto de internet"], a:1, ex:"La Expotécnica integra el hilo conductor completo aplicado a un problema real."}}
+];
+
+/* ====================== MOTOR DE LA APP ====================== */
+let filterYear = "all";
+let queryText = "";
+
+const content = document.getElementById('content');
+const countEl = document.getElementById('count');
+
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function matches(m){
+  if(filterYear!=="all" && String(m.y)!==filterYear) return false;
+  if(!queryText) return true;
+  const hay=(m.title+" "+m.subj+" "+m.tags.join(" ")+" "+m.teoria).toLowerCase();
+  return queryText.split(/\s+/).every(w=>hay.includes(w));
+}
+
+function render(){
+  const visible = MISSIONS.filter(matches);
+  countEl.textContent = visible.length + (visible.length===1?" misión":" misiones");
+  content.innerHTML="";
+  if(visible.length===0){
+    content.innerHTML='<div class="empty">😕 No encontramos misiones con ese criterio.<br>Probá con otra palabra o tocá "Todo".</div>';
+    return;
+  }
+  YEARS.forEach(Y=>{
+    const yMissions = visible.filter(m=>m.y===Y.n);
+    if(yMissions.length===0) return;
+    const sec=document.createElement('section');
+    sec.className="year "+Y.cls;
+    sec.innerHTML=`
+      <div class="ybar">
+        <div class="ynum">${Y.n}°</div>
+        <div><h3>${Y.title}</h3><div class="yt">${Y.sub}</div></div>
+      </div>
+      <div class="yline"></div>`;
+    Y.subjects.forEach(S=>{
+      const subjMissions=yMissions.filter(m=>m.subj===S.name);
+      if(subjMissions.length===0) return;
+      const sh=document.createElement('div');
+      sh.className="subj";
+      sh.innerHTML=`📚 ${S.name} <span class="badge">${S.badge}</span>`;
+      sec.appendChild(sh);
+      const grid=document.createElement('div');
+      grid.className="grid";
+      subjMissions.forEach(m=>{
+        const idx=MISSIONS.indexOf(m);
+        const card=document.createElement('div');
+        card.className="card";
+        card.onclick=()=>openModal(idx);
+        card.innerHTML=`
+          <span class="lvl ly${m.y}">${m.y}° año</span>
+          <div class="ic">${m.ic}</div>
+          <h4>${m.title}</h4>
+          <p>${m.teoria.replace(/<[^>]+>/g,'')}</p>
+          <div class="tags">${m.tags.slice(0,3).map(t=>`<span class="tag">#${t}</span>`).join('')}</div>`;
+        grid.appendChild(card);
+      });
+      sec.appendChild(grid);
+    });
+    content.appendChild(sec);
+  });
+}
+
+/* ---------- Modal ---------- */
+const ov=document.getElementById('ov');
+const modal=document.getElementById('modal');
+
+function openModal(idx){
+  const m=MISSIONS[idx];
+  const yname=YEARS.find(y=>y.n===m.y).title;
+  modal.innerHTML=`
+    <div class="mhead">
+      <button class="close" onclick="closeModal()">✕</button>
+      <span class="lvl ly${m.y}">${m.y}° · ${yname}</span>
+      <div class="ic">${m.ic}</div>
+      <h3>${m.title}</h3>
+      <div class="meta">${m.subj} · ${m.tags.map(t=>'#'+t).join(' ')}</div>
+    </div>
+    <div class="mbody">
+      <div class="sec">
+        <div class="lab">📖 Teoría esencial</div>
+        <p>${m.teoria}</p>
+      </div>
+      <div class="sec">
+        <div class="analogy"><div class="lab">💡 La analogía</div>${m.analogia}</div>
+      </div>
+      <div class="sec">
+        <div class="lab">💻 Código de ejemplo</div>
+        <div class="codebox">
+          <div class="codebar"><span class="ln">${m.code.lang}</span><button class="copy" onclick="copyCode(this)">📋 Copiar</button></div>
+          <pre><code>${escapeHtml(m.code.body)}</code></pre>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="lab">🎯 Mini-quiz</div>
+        <div class="quiz" data-a="${m.quiz.a}">
+          <div class="q">${m.quiz.q}</div>
+          ${m.quiz.opts.map((o,i)=>`<button class="opt" onclick="answer(this,${i})">${o}</button>`).join('')}
+          <div class="feedback"></div>
+        </div>
+      </div>
+    </div>`;
+  ov.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){ov.classList.remove('open');document.body.style.overflow='';}
+ov.addEventListener('click',e=>{if(e.target===ov)closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+function copyCode(btn){
+  const code=btn.closest('.codebox').querySelector('code').innerText;
+  const done=()=>{btn.textContent='✓ Copiado';btn.classList.add('done');setTimeout(()=>{btn.textContent='📋 Copiar';btn.classList.remove('done');},1600);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(done).catch(()=>fallbackCopy(code,done));
+  }else{fallbackCopy(code,done);}
+}
+function fallbackCopy(text,done){
+  const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');done();}catch(e){}
+  document.body.removeChild(ta);
+}
+
+function answer(btn,i){
+  const quiz=btn.closest('.quiz');
+  const correct=parseInt(quiz.dataset.a,10);
+  const opts=quiz.querySelectorAll('.opt');
+  opts.forEach(o=>o.disabled=true);
+  const fb=quiz.querySelector('.feedback');
+  const m=findMissionByQuiz(quiz.querySelector('.q').textContent);
+  if(i===correct){
+    btn.classList.add('ok');
+    fb.className='feedback show win';
+    fb.innerHTML='✅ ¡Correcto! '+(m?m.quiz.ex:'');
+  }else{
+    btn.classList.add('no');
+    opts[correct].classList.add('ok');
+    fb.className='feedback show lose';
+    fb.innerHTML='🔁 Casi. '+(m?m.quiz.ex:'');
+  }
+}
+function findMissionByQuiz(q){return MISSIONS.find(m=>m.quiz.q===q);}
+
+/* ---------- Controles ---------- */
+document.getElementById('q').addEventListener('input',e=>{queryText=e.target.value.trim().toLowerCase();render();});
+document.getElementById('filters').addEventListener('click',e=>{
+  const chip=e.target.closest('.chip');if(!chip)return;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  filterYear = chip.dataset.f==="all" ? "all" : chip.dataset.y;
+  render();
+});
+
+/* ---------- Scroll to top ---------- */
+const stop=document.getElementById('stop');
+window.addEventListener('scroll',()=>{stop.classList.toggle('show',window.scrollY>500);});
+stop.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+
+render();
+</script>
+</body>
+</html>
